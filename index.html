@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>النظام الخبير الطبي</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial,Tahoma,sans-serif;
+    background:#eef5ff;
+    color:#1f2937;
+}
+
+.container{
+    width:90%;
+    max-width:800px;
+    margin:40px auto;
+}
+
+.card{
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.1);
+}
+
+h1{
+    text-align:center;
+    color:#1d4ed8;
+    margin-bottom:5px;
+}
+
+.subtitle{
+    text-align:center;
+    color:#666;
+    margin-bottom:25px;
+}
+
+h2{
+    color:#1e40af;
+    font-size:20px;
+}
+
+.symptoms{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin:20px 0;
+}
+
+.symptom{
+    background:#f1f5f9;
+    padding:12px;
+    border-radius:10px;
+}
+
+.symptom:hover{
+    background:#dbeafe;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:12px;
+    background:#2563eb;
+    color:white;
+    font-size:17px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+.result{
+    margin-top:25px;
+    padding:20px;
+    background:#eff6ff;
+    border:1px solid #bfdbfe;
+    border-radius:15px;
+    display:none;
+}
+
+.result h2{
+    margin-top:0;
+}
+
+.rule{
+    background:white;
+    padding:15px;
+    border-radius:10px;
+    margin-top:15px;
+    line-height:1.8;
+}
+
+.note{
+    text-align:center;
+    color:#777;
+    font-size:13px;
+    margin-top:20px;
+}
+
+@media(max-width:600px){
+    .symptoms{
+        grid-template-columns:1fr;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="card">
+
+<h1>النظام الخبير الطبي</h1>
+
+<div class="subtitle">
+مساعدة المريض في تحديد التخصص الطبي المناسب
+<br>
+<b>إعداد الطالبة: صفاء منصور</b>
+</div>
+
+<h2>اختاري الأعراض الموجودة لديك:</h2>
+
+<div class="symptoms">
+
+<label class="symptom">
+<input type="checkbox" value="ألم الصدر">
+ألم الصدر
+</label>
+
+<label class="symptom">
+<input type="checkbox" value="خفقان">
+خفقان
+</label>
+
+<label class="symptom">
+<input type="checkbox" value="ضيق التنفس">
+ضيق التنفس
+</label>
+
+<label class="symptom">
+<input type="checkbox" value="سعال">
+سعال
+</label>
+
+<label class="symptom">
+<input type="checkbox" value="صفير أثناء التنفس">
+صفير أثناء التنفس
+</label>
+
+<label class="symptom">
+<input type="checkbox" value="ألم البطن">
+ألم البطن
+</label>
+
+<label class="symptom">
+<input type="checkbox" value="انتفاخ">
+انتفاخ
+</label>
+
+<label class="symptom">
+<input type="checkbox" value="حرقة">
+حرقة
+</label>
+
+<label class="symptom">
+<input type="checkbox" value="ألم المفاصل">
+ألم المفاصل
+</label>
+
+<label class="symptom">
+<input type="checkbox" value="تورم المفاصل">
+تورم المفاصل
+</label>
+
+<label class="symptom">
+<input type="checkbox" value="طفح جلدي">
+طفح جلدي
+</label>
+
+<label class="symptom">
+<input type="checkbox" value="حكة">
+حكة
+</label>
+
+<label class="symptom">
+<input type="checkbox" value="صداع">
+صداع
+</label>
+
+<label class="symptom">
+<input type="checkbox" value="تنميل">
+تنميل
+</label>
+
+<label class="symptom">
+<input type="checkbox" value="حرقة أثناء التبول">
+حرقة أثناء التبول
+</label>
+
+<label class="symptom">
+<input type="checkbox" value="تكرار التبول">
+تكرار التبول
+</label>
+
+</div>
+
+<button onclick="analyze()">
+معرفة التخصص المناسب
+</button>
+
+<div class="result" id="result">
+
+<h2 id="specialty"></h2>
+
+<p id="reason"></p>
+
+<div class="rule">
+
+<b>قاعدة IF-THEN المستخدمة:</b>
+
+<p id="rule"></p>
+
+</div>
+
+</div>
+
+<div class="note">
+ملاحظة: النظام للتوجيه الأولي فقط ولا يعتبر تشخيصًا طبيًا.
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+/* ================================
+   قاعدة المعرفة
+   10 قواعد IF-THEN
+================================ */
+
+const rules = [
+
+{
+conditions:["ألم الصدر","خفقان"],
+specialty:"طب القلب",
+reason:"وجود ألم في الصدر مع خفقان."
+},
+
+{
+conditions:["ألم الصدر","ضيق التنفس"],
+specialty:"طب القلب",
+reason:"وجود ألم في الصدر مع ضيق التنفس."
+},
+
+{
+conditions:["سعال","ضيق التنفس"],
+specialty:"طب الصدر والجهاز التنفسي",
+reason:"وجود سعال مع ضيق التنفس."
+},
+
+{
+conditions:["سعال","صفير أثناء التنفس"],
+specialty:"طب الصدر والجهاز التنفسي",
+reason:"وجود سعال مع صفير أثناء التنفس."
+},
+
+{
+conditions:["ألم البطن","انتفاخ"],
+specialty:"طب الجهاز الهضمي",
+reason:"وجود ألم في البطن مع انتفاخ."
+},
+
+{
+conditions:["ألم البطن","حرقة"],
+specialty:"طب الجهاز الهضمي",
+reason:"وجود ألم في البطن مع حرقة."
+},
+
+{
+conditions:["ألم المفاصل","تورم المفاصل"],
+specialty:"طب العظام والمفاصل",
+reason:"وجود ألم وتورم في المفاصل."
+},
+
+{
+conditions:["طفح جلدي","حكة"],
+specialty:"طب الجلدية",
+reason:"وجود طفح جلدي مع حكة."
+},
+
+{
+conditions:["صداع","تنميل"],
+specialty:"طب الأعصاب",
+reason:"وجود صداع مع تنميل."
+},
+
+{
+conditions:["حرقة أثناء التبول","تكرار التبول"],
+specialty:"طب المسالك البولية",
+reason:"وجود حرقة أثناء التبول مع تكرار التبول."
+}
+
+];
+
+
+/* ================================
+   تحليل الأعراض
+================================ */
+
+function analyze(){
+
+    let selected = [];
+
+    let checkboxes =
+        document.querySelectorAll(
+            'input[type="checkbox"]:checked'
+        );
+
+    checkboxes.forEach(function(box){
+
+        selected.push(box.value);
+
+    });
+
+
+    if(selected.length === 0){
+
+        alert("يرجى اختيار عرض واحد على الأقل.");
+
+        return;
+
+    }
+
+
+    let matchedRule = null;
+
+
+    /* Forward Chaining */
+
+    for(let rule of rules){
+
+        let matched = true;
+
+        for(let condition of rule.conditions){
+
+            if(!selected.includes(condition)){
+
+                matched = false;
+
+                break;
+
+            }
+
+        }
+
+
+        if(matched){
+
+            matchedRule = rule;
+
+            break;
+
+        }
+
+    }
+
+
+    let result =
+        document.getElementById("result");
+
+    let specialty =
+        document.getElementById("specialty");
+
+    let reason =
+        document.getElementById("reason");
+
+    let ruleText =
+        document.getElementById("rule");
+
+
+    result.style.display = "block";
+
+
+    if(matchedRule){
+
+        specialty.innerText =
+            "التخصص المقترح: "
+            + matchedRule.specialty;
+
+
+        reason.innerText =
+            "سبب التوصية: "
+            + matchedRule.reason;
+
+
+        ruleText.innerText =
+            "IF "
+            + matchedRule.conditions.join(" AND ")
+            + " THEN "
+            + matchedRule.specialty;
+
+    }
+
+    else{
+
+        specialty.innerText =
+            "التخصص المقترح: طب الباطنية";
+
+
+        reason.innerText =
+            "لم تتحقق أي قاعدة متخصصة، لذلك تم اقتراح طب الباطنية للتقييم الأولي.";
+
+
+        ruleText.innerText =
+            "لم تتحقق أي قاعدة من قاعدة المعرفة.";
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
